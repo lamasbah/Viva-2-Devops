@@ -29,3 +29,38 @@ button:hover{background:#1d4ed8}
 footer{padding:20px 0 28px;color:var(--muted);font-size:.85rem}
 @media(max-width:760px){.main-grid{grid-template-columns:1fr}.header-content{align-items:start;flex-direction:column}}
 
+.ticket-search {
+    margin-bottom: 20px;
+}
+
+.ticket-search button {
+    margin-top: 5px;
+}
+
+.view-all {
+    display: inline-block;
+    margin: 10px 0;
+    padding: 10px 14px;
+    background: #e8eefb;
+    color: #2563eb;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.view-all:hover {
+    background: #dbeafe;
+}
+
+.resolve-button {
+    background: #15803d;
+    margin-top: 12px;
+}
+
+.resolve-button:hover {
+    background: #166534;
+}
+
+.ticket-search form {
+    margin-bottom: 10px;
+}
