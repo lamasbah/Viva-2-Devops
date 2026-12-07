@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Evolving Ltd | Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container">
+        <p class="eyebrow">EVOLVING LTD</p>
+        <h1>Administrator Dashboard</h1>
+    </div>
+</header>
+
+<main class="container">
+    <section class="card">
+        <h2>Manage User Roles</h2>
+
+        {% for user in users %}
+        <article class="ticket">
+            <h3>{{ user.name }}</h3>
+            <p>{{ user.email }}</p>
+            <p>Current role: <strong>{{ user.role }}</strong></p>
+
+            <form method="POST">
+                <input type="hidden" name="user_id" value="{{ user.id }}">
+
+                <label for="role-{{ user.id }}">Change role</label>
+                <select id="role-{{ user.id }}" name="role">
+                    <option value="customer" {% if user.role == "customer" %}selected{% endif %}>Customer</option>
+                    <option value="agent" {% if user.role == "agent" %}selected{% endif %}>Support Agent</option>
+                    <option value="admin" {% if user.role == "admin" %}selected{% endif %}>Administrator</option>
+                </select>
+
+                <button type="submit">Update Role</button>
+            </form>
+        </article>
+        {% endfor %}
+
+        <p><a href="{{ url_for('home') }}">Return to tickets</a></p>
+    </section>
+</main>
+</body>
+</html>

@@ -8,107 +8,94 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+
 <header class="site-header">
     <div class="container header-content">
         <div>
             <p class="eyebrow">EVOLVING LTD</p>
             <h1>Customer Support Portal</h1>
         </div>
-        <span class="header-tag">Support made simple</span>
+
+        <div>
+            <span class="header-tag">{{ current_user.role|title }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
     </div>
 </header>
 
 <main class="container main-grid">
+
     <section class="card">
         <h2>Submit a support request</h2>
-        <p class="intro">Tell us what you need help with. Our support team will review your request.</p>
+        <p class="intro">Tell us what you need help with.</p>
 
-        {% if error %}
-        <div class="alert" role="alert">{{ error }}</div>
-        {% endif %}
-
-        <form action="{{ url_for('submit_ticket') }}" method="post">
+        <form action="{{ url_for('submit_ticket') }}" method="POST">
             <label for="name">Full name</label>
-            <input id="name" name="name" type="text" placeholder="Your name" required>
+            <input id="name" name="name"
+                   value="{{ current_user.name }}" required>
 
             <label for="email">Email address</label>
-            <input id="email" name="email" type="email" placeholder="you@example.com" required>
+            <input id="email" name="email" type="email"
+                   value="{{ current_user.email }}" required>
 
             <label for="message">Support message</label>
-            <textarea id="message" name="message" rows="5" placeholder="Describe the issue..." required></textarea>
+            <textarea id="message" name="message"
+                      rows="5" required></textarea>
 
             <button type="submit">Submit ticket</button>
         </form>
     </section>
 
     <section class="card">
-        <div class="section-heading">
-            <div>
-                <h2>Support tickets</h2>
-                <p class="intro">Manage requests submitted during this session.</p>
-            </div>
-            <span class="count">{{ tickets|length }}</span>
-        </div>
+        <h2>Support tickets</h2>
 
-        <form action="{{ url_for('home') }}" method="get" class="ticket-search">
+        {% if current_user.role in ['agent', 'admin'] %}
+        <p class="intro">Manage customer support requests.</p>
+        {% else %}
+        <p class="intro">View your submitted support requests.</p>
+        {% endif %}
+
+        <form action="{{ url_for('home') }}" method="GET">
             <label for="search">Search tickets</label>
-            <input
-                id="search"
-                type="text"
-                name="search"
-                placeholder="Search by ID, name or email"
-                value="{{ search_query|default('') }}"
-            >
+            <input id="search" name="search"
+                   placeholder="Search by ID, name or email"
+                   value="{{ search_query }}">
             <button type="submit">Search Tickets</button>
-            <a href="{{ url_for('home') }}" class="view-all">View All Tickets</a>
+            <a href="{{ url_for('home') }}">View All Tickets</a>
         </form>
 
-        {% if tickets %}
-        <div class="ticket-list">
-            {% for ticket in tickets|reverse %}
-            <article class="ticket">
-                <div class="ticket-top">
-                    <strong>Ticket #{{ ticket.id }}</strong>
-                    <span class="status">{{ ticket.status }}</span>
-                </div>
+        {% for ticket in tickets %}
+        <article class="ticket">
+            <div class="ticket-top">
+                <strong>Ticket #{{ ticket.id }}</strong>
+                <span class="status">{{ ticket.status }}</span>
+            </div>
 
-                <h3>{{ ticket.name }}</h3>
-                <p class="email">{{ ticket.email }}</p>
-                <p class="ticket-message">{{ ticket.message }}</p>
+            <h3>{{ ticket.name }}</h3>
+            <p>{{ ticket.email }}</p>
+            <p>{{ ticket.message }}</p>
 
-                {% if ticket.status == "Open" %}
-                <form action="{{ url_for('resolve_ticket', ticket_id=ticket.id) }}" method="post">
-                    <button type="submit" class="resolve-button">Mark as Resolved</button>
-                </form>
-                {% endif %}
-            </article>
-            {% endfor %}
-        </div>
+            {% if current_user.role in ['agent', 'admin']
+                  and ticket.status == 'Open' %}
+            <form action="{{ url_for('resolve_ticket', ticket_id=ticket.id) }}"
+                  method="POST">
+                <button type="submit">Mark as Resolved</button>
+            </form>
+            {% endif %}
+        </article>
         {% else %}
-        <div class="empty-state">
-            <div class="empty-icon">✉</div>
-            <h3>
-                {% if search_query %}
-                    No matching tickets found
-                {% else %}
-                    No tickets yet
-                {% endif %}
-            </h3>
-            <p>
-                {% if search_query %}
-                    Try another search or select View All Tickets.
-                {% else %}
-                    Submitted requests will appear here.
-                {% endif %}
-            </p>
-        </div>
-        {% endif %}
+        <p>No tickets found.</p>
+        {% endfor %}
     </section>
+
 </main>
 
-<footer>
-    <div class="container">Evolving Ltd · Demonstration support application</div>
+{% if current_user.role == 'admin' %}
+<footer class="container">
+    <a href="{{ url_for('admin') }}">Manage Users and Roles</a>
 </footer>
+{% endif %}
+
 </body>
 </html>
 
